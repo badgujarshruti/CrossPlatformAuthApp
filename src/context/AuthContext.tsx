@@ -31,9 +31,11 @@ interface AuthContextType {
 
 const USERS_DB_KEY = 'app_registered_users_db';
 const SESSION_KEY = 'app_active_session';
+const AUTH_API_URL = 'https://taskflow-sync-server.onrender.com/api/auth';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-const STRONG_PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=])[A-Za-z\d@$!\%*?&#^()_\-+=]{8,}$/;
+const STRONG_PASSWORD_REGEX =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=])[A-Za-z\d@$!\%*?&#^()_\-+=]{8,}$/;
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -51,6 +53,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const getUsersDB = async (): Promise<UserAccount[]> => {
     const raw = await AsyncStorage.getItem(USERS_DB_KEY);
     return raw ? JSON.parse(raw) : [];
+  };
+
+  const cacheUserLocally = async (session: SessionUser, password?: string) => {
+    const users = await getUsersDB();
+    const idx = users.findIndex((u) => u.email === session.email);
+    const updatedAccount: UserAccount = {
+      id: session.id,
+      name: session.name,
+      email: session.email,
+      password: password ?? (idx !== -1 ? users[idx].password : ''),
+      role: session.role,
+      bio: session.bio,
+      createdAt: session.createdAt,
+    };
+
+    if (idx !== -1) {
+      users[idx] = updatedAccount;
+    } else {
+      users.push(updatedAccount);
+    }
+
+    await AsyncStorage.setItem(USERS_DB_KEY, JSON.stringify(users));
+    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session));
   };
 
   const signup = async (name: string, email: string, password: string, confirmPassword: string) => {
@@ -72,33 +97,40 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('Passwords do not match.');
     }
 
-    const users = await getUsersDB();
-    if (users.some((u) => u.email === cleanEmail)) {
-      throw new Error('An account with this email already exists. Please log in instead.');
+    const defaultRole = 'Software Developer';
+    const defaultBio = 'Building cross-platform web and mobile experiences.';
+
+    const res = await fetch(`${AUTH_API_URL}/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: cleanName,
+        email: cleanEmail,
+        password,
+        role: defaultRole,
+        bio: defaultBio,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Registration failed. Please try again.');
     }
 
-    const newAccount: UserAccount = {
-      id: Date.now().toString(),
-      name: cleanName,
-      email: cleanEmail,
-      password,
-      role: 'Software Developer',
-      bio: 'Building cross-platform web and mobile experiences.',
-      createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    };
-
-    await AsyncStorage.setItem(USERS_DB_KEY, JSON.stringify([...users, newAccount]));
-
+    const remoteUser = data.user || {};
     const session: SessionUser = {
-      id: newAccount.id,
-      name: newAccount.name,
-      email: newAccount.email,
-      role: newAccount.role!,
-      bio: newAccount.bio!,
-      createdAt: newAccount.createdAt,
+      id: String(remoteUser.id ?? Date.now()),
+      name: remoteUser.name || cleanName,
+      email: remoteUser.email || cleanEmail,
+      role: remoteUser.role || defaultRole,
+      bio: remoteUser.bio || defaultBio,
+      createdAt:
+        remoteUser.createdAt ||
+        new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
     };
+
+    await cacheUserLocally(session, password);
     setUser(session);
-    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session));
   };
 
   const login = async (email: string, password: string) => {
@@ -110,26 +142,65 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('Invalid email format.');
     }
 
-    const users = await getUsersDB();
-    const matched = users.find((u) => u.email === cleanEmail);
+    try {
+      const res = await fetch(`${AUTH_API_URL}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: cleanEmail, password }),
+      });
 
-    if (!matched) {
-      throw new Error('No account found with this email. Please create an account first.');
-    }
-    if (matched.password !== password) {
-      throw new Error('Incorrect password. Please check your credentials and try again.');
-    }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Invalid email or password.');
+      }
 
-    const session: SessionUser = {
-      id: matched.id,
-      name: matched.name,
-      email: matched.email,
-      role: matched.role || 'Member',
-      bio: matched.bio || 'Active workspace member.',
-      createdAt: matched.createdAt,
-    };
-    setUser(session);
-    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      const remoteUser = data.user || {};
+      const session: SessionUser = {
+        id: String(remoteUser.id ?? Date.now()),
+        name: remoteUser.name || cleanEmail.split('@')[0],
+        email: remoteUser.email || cleanEmail,
+        role: remoteUser.role || 'Software Developer',
+        bio: remoteUser.bio || 'Building cross-platform web and mobile experiences.',
+        createdAt:
+          remoteUser.createdAt ||
+          new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      };
+
+      await cacheUserLocally(session, password);
+      setUser(session);
+      return;
+    } catch (err: any) {
+      // Only fall back to local cache when the device is offline / unreachable
+      const msg = String(err?.message || '');
+      const isNetworkError =
+        msg.includes('Network request failed') ||
+        msg.includes('Failed to fetch') ||
+        msg.includes('Load failed');
+
+      if (!isNetworkError) {
+        throw err;
+      }
+
+      const users = await getUsersDB();
+      const matched = users.find((u) => u.email === cleanEmail);
+      if (!matched) {
+        throw new Error('Offline mode: No cached account found for this email.');
+      }
+      if (matched.password !== password) {
+        throw new Error('Incorrect password. Please check your credentials and try again.');
+      }
+
+      const session: SessionUser = {
+        id: matched.id,
+        name: matched.name,
+        email: matched.email,
+        role: matched.role || 'Member',
+        bio: matched.bio || 'Active workspace member.',
+        createdAt: matched.createdAt,
+      };
+      setUser(session);
+      await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    }
   };
 
   const updateProfile = async (updates: { name: string; role: string; bio: string }) => {
@@ -146,15 +217,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       bio: updates.bio.trim(),
     };
 
-    const users = await getUsersDB();
-    const updatedUsers = users.map((u) =>
-      u.id === user.id
-        ? { ...u, name: updatedSession.name, role: updatedSession.role, bio: updatedSession.bio }
-        : u
-    );
+    try {
+      await fetch(`${AUTH_API_URL}/profile`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: updatedSession.email,
+          name: updatedSession.name,
+          role: updatedSession.role,
+          bio: updatedSession.bio,
+        }),
+      });
+    } catch {
+      // Keep local update even if offline
+    }
 
-    await AsyncStorage.setItem(USERS_DB_KEY, JSON.stringify(updatedUsers));
-    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(updatedSession));
+    await cacheUserLocally(updatedSession);
     setUser(updatedSession);
   };
 

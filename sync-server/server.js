@@ -3,6 +3,7 @@ const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -26,7 +27,7 @@ const db = new sqlite3.Database(dbPath, (err) => {
   }
 });
 
-// Create main table, structured step columns, and submission_media table
+// Create main tables, structured step columns, submission_media, and users table
 db.serialize(() => {
   db.run(`
     CREATE TABLE IF NOT EXISTS synced_submissions (
@@ -71,6 +72,18 @@ db.serialize(() => {
     )
   `);
 
+  db.run(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      role TEXT DEFAULT 'Software Developer',
+      bio TEXT DEFAULT 'Building cross-platform web and mobile experiences.',
+      created_at TEXT NOT NULL
+    )
+  `);
+
   db.all(`PRAGMA table_info(synced_submissions)`, (err, cols) => {
     if (err || !Array.isArray(cols)) return;
     const colNames = new Set(cols.map((c) => c.name));
@@ -96,6 +109,20 @@ db.serialize(() => {
     db.run(`CREATE UNIQUE INDEX IF NOT EXISTS idx_synced_client_uid ON synced_submissions(client_uid)`);
   });
 });
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, storedHash) {
+  const [salt, key] = String(storedHash || '').split(':');
+  if (!salt || !key) return false;
+  const hashBuffer = crypto.scryptSync(String(password), salt, 64);
+  const keyBuffer = Buffer.from(key, 'hex');
+  return hashBuffer.length === keyBuffer.length && crypto.timingSafeEqual(hashBuffer, keyBuffer);
+}
 
 const sseClients = new Set();
 
@@ -174,6 +201,101 @@ app.get('/', (_req, res) => {
     adminViewer: `${PUBLIC_BASE_URL}/admin`,
   });
 });
+
+// ==================== Shared Auth Endpoints (Web + Android) ====================
+
+app.post('/api/auth/register', (req, res) => {
+  const name = String(req.body?.name || '').trim();
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const role = String(req.body?.role || 'Software Developer').trim();
+  const bio = String(req.body?.bio || 'Building cross-platform web and mobile experiences.').trim();
+
+  if (!name || !email || !password) {
+    return res.status(400).json({ error: 'Name, email, and password are required.' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters.' });
+  }
+
+  const passwordHash = hashPassword(password);
+  const createdAt = new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+
+  db.run(
+    `INSERT INTO users (name, email, password_hash, role, bio, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
+    [name, email, passwordHash, role, bio, createdAt],
+    function (err) {
+      if (err) {
+        if (err.message.includes('UNIQUE')) {
+          return res.status(409).json({ error: 'An account with this email already exists. Please log in instead.' });
+        }
+        return res.status(500).json({ error: err.message });
+      }
+      res.status(201).json({
+        user: {
+          id: String(this.lastID),
+          name,
+          email,
+          role,
+          bio,
+          createdAt,
+        },
+      });
+    }
+  );
+});
+
+app.post('/api/auth/login', (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required.' });
+  }
+
+  db.get(`SELECT * FROM users WHERE LOWER(TRIM(email)) = ?`, [email], (err, user) => {
+    if (err) return res.status(500).json({ error: err.message });
+    if (!user || !verifyPassword(password, user.password_hash)) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+    res.json({
+      user: {
+        id: String(user.id),
+        name: user.name,
+        email: user.email,
+        role: user.role || 'Software Developer',
+        bio: user.bio || 'Building cross-platform web and mobile experiences.',
+        createdAt: user.created_at,
+      },
+    });
+  });
+});
+
+app.put('/api/auth/profile', (req, res) => {
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const name = String(req.body?.name || '').trim();
+  const role = String(req.body?.role || 'Member').trim();
+  const bio = String(req.body?.bio || '').trim();
+
+  if (!email || !name) {
+    return res.status(400).json({ error: 'Email and name are required.' });
+  }
+
+  db.run(
+    `UPDATE users SET name = ?, role = ?, bio = ? WHERE LOWER(TRIM(email)) = ?`,
+    [name, role, bio, email],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.json({ updated: this.changes });
+    }
+  );
+});
+
+// ==================== Admin Viewer & Submissions Sync ====================
 
 // Clean HTML Admin Viewer for Submissions & Uploaded Media
 app.get('/admin', (_req, res) => {
