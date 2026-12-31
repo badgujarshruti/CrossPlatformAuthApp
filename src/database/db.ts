@@ -18,6 +18,9 @@ export interface FormSubmissionRecord {
 
 const SYNC_API_URL = 'https://taskflow-sync-server.onrender.com/api/submissions';
 
+const FORM_COLUMNS =
+  'id, client_uid, form_id, form_title, user_id, user_name, language_mode, summary_text, payload_json, sync_status, submitted_at';
+
 function isDraftRow(item: { formTitle: string; summaryText: string; payloadJson: string }): boolean {
   return (
     item.formTitle.includes('(Draft)') ||
@@ -199,7 +202,7 @@ class DatabaseService {
   public async getAllSubmissions(): Promise<FormSubmissionRecord[]> {
     await this.init();
     const result = await this.driver.execute(
-      `SELECT * FROM form_submissions ORDER BY id DESC`
+      `SELECT ${FORM_COLUMNS} FROM form_submissions ORDER BY id DESC`
     );
     return this.mapRows(result.rows);
   }
@@ -208,7 +211,7 @@ class DatabaseService {
     await this.init();
     this.lastActiveUserId = userId;
     const result = await this.driver.execute(
-      `SELECT * FROM form_submissions WHERE LOWER(TRIM(user_id)) = LOWER(TRIM(?)) ORDER BY id DESC`,
+      `SELECT ${FORM_COLUMNS} FROM form_submissions WHERE LOWER(TRIM(user_id)) = LOWER(TRIM(?)) ORDER BY id DESC`,
       [userId]
     );
     return this.mapRows(result.rows);
@@ -218,13 +221,13 @@ class DatabaseService {
     await this.init();
     if (userId) {
       const result = await this.driver.execute(
-        `SELECT * FROM form_submissions WHERE sync_status = 'pending' AND LOWER(TRIM(user_id)) = LOWER(TRIM(?)) ORDER BY id ASC`,
+        `SELECT ${FORM_COLUMNS} FROM form_submissions WHERE sync_status = 'pending' AND LOWER(TRIM(user_id)) = LOWER(TRIM(?)) ORDER BY id ASC`,
         [userId]
       );
       return this.mapRows(result.rows);
     }
     const result = await this.driver.execute(
-      `SELECT * FROM form_submissions WHERE sync_status = 'pending' ORDER BY id ASC`
+      `SELECT ${FORM_COLUMNS} FROM form_submissions WHERE sync_status = 'pending' ORDER BY id ASC`
     );
     return this.mapRows(result.rows);
   }
@@ -359,7 +362,6 @@ class DatabaseService {
           const compactPayload = stripSyncedPayloadMedia(remote.payload_json || '{}');
 
           if (existingByUid) {
-            // Update local record if server promoted it from LIVE_DRAFT -> SUBMITTED
             await this.driver.execute(
               `UPDATE form_submissions
                SET form_title = ?, summary_text = ?, payload_json = ?, sync_status = 'synced', submitted_at = ?
