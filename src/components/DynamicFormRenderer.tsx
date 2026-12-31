@@ -153,6 +153,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
   const [validationBanner, setValidationBanner] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Reset or load resumed draft state when switching forms
   useEffect(() => {
@@ -163,6 +164,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
     setWarnings({});
     setValidationBanner(null);
     setStatusMessage(null);
+    setIsSubmitted(false);
   }, [allFieldInstances, formSchema.id, user?.email, buildInitialValues]);
 
   // Compute live values including `calculated` fields so JsonLogic rules can reference them
@@ -284,7 +286,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
 
   // Silent debounced auto-save (1.5s after any field change)
   useEffect(() => {
-    if (!user?.email) return;
+    if (!user?.email || isSubmitted || isSaving) return;
     const hasAnyInput = Object.values(formValues).some(
       (v) => v !== '' && v !== null && (!Array.isArray(v) || v.length > 0)
     );
@@ -315,6 +317,8 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
     buildDynamicSummary,
     buildStructuredPayload,
     onSavedToDb,
+    isSubmitted,
+    isSaving,
   ]);
 
   // Filter pages whose `visibleIf` condition evaluates to true
@@ -351,6 +355,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
     }
     if (validationBanner) setValidationBanner(null);
     if (statusMessage) setStatusMessage(null);
+    if (isSubmitted) setIsSubmitted(false);
   };
 
   const getLocText = (loc: any) => {
@@ -479,6 +484,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
     }
 
     setIsSaving(true);
+    setIsSubmitted(true);
     try {
       const submittedAt = new Date().toISOString();
       const summary = buildDynamicSummary();
@@ -513,6 +519,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
       setStatusMessage(t(RENDERER_COPY.submittedMsg));
       onSavedToDb?.();
     } catch (err: any) {
+      setIsSubmitted(false);
       setValidationBanner(err?.message || 'Unable to save form submission.');
     } finally {
       setIsSaving(false);
@@ -531,6 +538,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = ({
     setWarnings({});
     setValidationBanner(null);
     setStatusMessage(null);
+    setIsSubmitted(false);
   };
 
   const showPrevBtn = isMultiPage && safePageIndex > 0;
