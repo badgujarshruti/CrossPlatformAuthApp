@@ -331,14 +331,30 @@ app.post('/api/submissions/sync', (req, res) => {
 
   const syncedAt = new Date().toISOString();
   const stmt = db.prepare(`
-    INSERT OR REPLACE INTO synced_submissions
-      (id, client_uid, form_id, form_title, user_id, user_name, language_mode, status, summary_text,
+    INSERT INTO synced_submissions
+      (client_uid, form_id, form_title, user_id, user_name, language_mode, status, summary_text,
        step_1_data, step_2_data, step_3_data, step_4_data, step_5_data, step_6_data,
        media_files_summary, payload_json, submitted_at, synced_at)
-    VALUES (
-      (SELECT id FROM synced_submissions WHERE client_uid = ?),
-      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(client_uid) DO UPDATE SET
+      form_id = excluded.form_id,
+      form_title = excluded.form_title,
+      user_id = excluded.user_id,
+      user_name = excluded.user_name,
+      language_mode = excluded.language_mode,
+      status = excluded.status,
+      summary_text = excluded.summary_text,
+      step_1_data = excluded.step_1_data,
+      step_2_data = excluded.step_2_data,
+      step_3_data = excluded.step_3_data,
+      step_4_data = excluded.step_4_data,
+      step_5_data = excluded.step_5_data,
+      step_6_data = excluded.step_6_data,
+      media_files_summary = excluded.media_files_summary,
+      payload_json = excluded.payload_json,
+      submitted_at = excluded.submitted_at,
+      synced_at = excluded.synced_at
+    WHERE NOT (synced_submissions.status = 'SUBMITTED' AND excluded.status IN ('DRAFT', 'LIVE_DRAFT'))
   `);
 
   db.serialize(() => {
@@ -364,7 +380,6 @@ app.post('/api/submissions/sync', (req, res) => {
       );
 
       stmt.run([
-        uid,
         uid,
         r.formId,
         r.formTitle,
