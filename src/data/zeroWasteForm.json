@@ -1,0 +1,365 @@
+{
+    "status": 200,
+    "data": {
+        "form": {
+            "id": "17157b20-d4a2-4429-b7a3-38aaa9b7762c",
+            "user_id": "f87b1e1b-3996-4cf1-b66f-73a6c89cc063",
+            "title": {
+                "en": "Zero Waste Management Center",
+                "hin": "शून्य अपशिष्ट प्रबंधन केंद्र",
+                "mr": "शून्य कचरा (झिरो वेस्ट ) व्यवस्थापन केंद्र"
+            },
+            "description": {
+                "en": "Please fill out this form to register waste materials for pickup, recycling, or processing.\nSelect the appropriate material type, provide quantity in KG",
+                "hin": "कृपया इस फॉर्म को भरें ताकि कचरे को उठाने, पुनर्चक्रण करने या प्रक्रिया हेतु पंजीकरण किया जा सके।\nकृपया उपयुक्त कचरे का प्रकार चुनें और मात्रा किलो (KG) में दर्ज करें।",
+                "mr": "कृपया कचरा उचल, पुर्नवापर  किंवा प्रक्रिया नोंदणीसाठी खालील अर्ज (फॉर्म ) भरावा. योग्य कचऱ्याचा प्रकार निवडा व त्याचे किलोमध्ये प्रमाण लिहा."
+            },
+            "fields": [
+                {
+                    "id": "field_1752667300626_nwir9j1vg",
+                    "type": "select",
+                    "label": "Zone",
+                    "labelLang": {
+                        "en": "Zone",
+                        "hin": "ज़ोन",
+                        "mr": "क्षेत्रीय कार्यालय"
+                    },
+                    "placeholder": "Select Zone...",
+                    "placeholderLang": {
+                        "en": "Select Zone...",
+                        "hin": "ज़ोन",
+                        "mr": "क्षेत्रीय कार्यालय निवडा..."
+                    },
+                    "required": false,
+                    "options": {
+                        "en": ["Option 1", "Option 2"],
+                        "hin": ["Option 1", "Option 2"],
+                        "mr": ["Option 1", "Option 2"]
+                    },
+                    "varName": "zoneName"
+                },
+                {
+                    "id": "field_1752667410257_seak8ib21",
+                    "type": "select",
+                    "label": "Ward",
+                    "labelLang": {
+                        "en": "Ward",
+                        "hin": "वार्ड",
+                        "mr": "प्रभाग"
+                    },
+                    "placeholder": "Select Ward...",
+                    "placeholderLang": {
+                        "en": "Select Ward...",
+                        "hin": "वार्ड",
+                        "mr": "प्रभाग निवडा..."
+                    },
+                    "required": false,
+                    "options": {
+                        "en": ["Option 1", "Option 2"],
+                        "hin": ["Option 1", "Option 2"],
+                        "mr": ["Option 1", "Option 2"]
+                    },
+                    "varName": "wardName"
+                },
+                {
+                    "id": "field_1752579844609_43wa5ghs1",
+                    "type": "date",
+                    "label": "Pick Date",
+                    "labelLang": {
+                        "en": "Pick Date",
+                        "hin": "चयन तिथि",
+                        "mr": "उचलण्याची तारीख"
+                    },
+                    "placeholder": "Select date...",
+                    "placeholderLang": {
+                        "en": "Select date...",
+                        "hin": "चयन तिथि",
+                        "mr": "तारीख निवडा"
+                    },
+                    "required": false,
+                    "options": [],
+                    "varName": "pickDate"
+                },
+                {
+                    "id": "field_1752667179960_ejhb4mqdw",
+                    "type": "select",
+                    "label": "Collection center",
+                    "labelLang": {
+                        "en": "Collection center",
+                        "hin": "संग्रह केंद्र",
+                        "mr": "संकलन केंद्र"
+                    },
+                    "placeholder": "Select Collection center...",
+                    "placeholderLang": {
+                        "en": "Select Collection center...",
+                        "hin": "संग्रह केंद्र",
+                        "mr": "संकलन केंद्र निवडा..."
+                    },
+                    "required": false,
+                    "options": {
+                        "en": ["Option 1", "Option 2"],
+                        "hin": ["Option 1", "Option 2"],
+                        "mr": ["Option 1", "Option 2"]
+                    },
+                    "varName": "collectionCenter"
+                },
+                {
+                    "id": "field_1752670986204_tdsq2we4i",
+                    "type": "checkbox",
+                    "label": "Dry Waste (in kg)",
+                    "labelLang": {
+                        "en": "Dry Waste (in kg)",
+                        "hin": "सूखा कचरा (किलोग्राम में)",
+                        "mr": "सुक्या कचऱ्याचे प्रकार (किलोमध्ये)"
+                    },
+                    "placeholder": "Select Dry Waste",
+                    "placeholderLang": {
+                        "en": "Select Dry Waste",
+                        "hin": "सूखा कचरा",
+                        "mr": "सुक्या कचऱ्याचे प्रकार निवडा..."
+                    },
+                    "required": false,
+                    "options": {
+                        "en": [
+                            "Plastic (in kg)",
+                            "Paper (in kg)",
+                            "Metal (in kg)",
+                            "Glass(in kg)",
+                            "Wood (in kg)",
+                            "Footwear (in kg)",
+                            "Cloths (in kg)",
+                            "Sugar cloth (in kg)",
+                            "Cardboard (in kg)",
+                            "Rubber (in kg)",
+                            "Thermocol (in kg) "
+                        ],
+                        "hin": [
+                            "प्लास्टिक (किलोग्राम में)",
+                            "काग़ज़ (किलोग्राम में)",
+                            "धातु (किलोग्राम में)",
+                            "काँच (किलोग्राम में)",
+                            "लकड़ी (किलोग्राम में)",
+                            "जूते-चप्पल (किलोग्राम में)",
+                            "कपड़े (किलोग्राम में)",
+                            "शक्कर के बोरे/कपड़ा (किलोग्राम में)",
+                            "गत्ता (किलोग्राम में)",
+                            "रबर (किलोग्राम में)",
+                            "थर्माकोल (किलोग्राम में)"
+                        ],
+                        "mr": [
+                            "प्लास्टिक (किलोमध्ये)",
+                            "कागद (किलोमध्ये)",
+                            "धातू (किलोमध्ये)",
+                            "काच (किलोमध्ये)",
+                            "लाकूड (किलोमध्ये)",
+                            "पादत्राण (किलोमध्ये)",
+                            "कपडे (किलोमध्ये)",
+                            "साखर भरलेले कपडे (किलोमध्ये)",
+                            "कार्डबोर्ड (किलोमध्ये)",
+                            "रबर (किलोमध्ये)",
+                            "थर्माकोल (किलोमध्ये)"
+                        ]
+                    },
+                    "varName": "dryWaste"
+                },
+                {
+                    "id": "field_1752671225699_klo2p0xb8",
+                    "type": "checkbox",
+                    "label": "Wet Waste (in kg)",
+                    "labelLang": {
+                        "en": "Wet Waste (in kg)",
+                        "hin": "गीला कचरा (किलोग्राम में)",
+                        "mr": "ओल्या कचऱ्याचे प्रकार (किलोमध्ये)"
+                    },
+                    "placeholder": "Select Wet Waste",
+                    "placeholderLang": {
+                        "en": "Select Wet Waste",
+                        "hin": "गीला कचरा",
+                        "mr": "ओल्या कचऱ्याचे प्रकार निवडा..."
+                    },
+                    "required": false,
+                    "options": {
+                        "en": ["Food (in kg)", "Vegetables (in kg)"],
+                        "hin": ["भोजन (किलोग्राम में)", "सब्ज़ियाँ (किलोग्राम में)"],
+                        "mr": ["अन्न (किलोमध्ये)", "भाजीपाला (किलोमध्ये)"]
+                    },
+                    "varName": "wetWaste"
+                },
+                {
+                    "id": "field_1752671292077_38cg4r1fz",
+                    "type": "checkbox",
+                    "label": "Sanitary Waste (in kg)",
+                    "labelLang": {
+                        "en": "Sanitary Waste (in kg)",
+                        "hin": "स्वच्छता कचरा (किलोग्राम में)",
+                        "mr": "सॅनिटरी कचरा (किलोमध्ये)"
+                    },
+                    "placeholder": "Select Sanitary Waste",
+                    "placeholderLang": {
+                        "en": "Select Sanitary Waste",
+                        "hin": "स्वच्छता कचरा",
+                        "mr": "सॅनिटरी कचरा निवडा..."
+                    },
+                    "required": false,
+                    "options": {
+                        "en": ["Diaper Waste (in kg)", "Sanitary Napkins (in kg)"],
+                        "hin": ["डायपर अपशिष्ट (किलोग्राम में)", "सैनिटरी नैपकिन्स (किलोग्राम में)"],
+                        "mr": ["डायपर (किलोमध्ये)", "सॅनिटरी नॅपकिन्स (किलोमध्ये)"]
+                    },
+                    "varName": "sanitaryWaste"
+                },
+                {
+                    "id": "field_1752671367763_i4f5v6lva",
+                    "type": "checkbox",
+                    "label": "Domestic Hazardous Waste (in kg)",
+                    "labelLang": {
+                        "en": "Domestic Hazardous Waste (in kg)",
+                        "hin": "घरेलू खतरनाक कचरा (किलोग्राम में)",
+                        "mr": "घरोघरी निर्माण होणारा धोकादायक कचरा (किलोमध्ये)"
+                    },
+                    "placeholder": "Select Domestic Hazardous Waste",
+                    "placeholderLang": {
+                        "en": "Select Domestic Hazardous Waste",
+                        "hin": "घरेलू खतरनाक कचरा",
+                        "mr": "घरोघरी निर्माण होणारा धोकादायक कचरा निवडा..."
+                    },
+                    "required": false,
+                    "options": {
+                        "en": [
+                            "Electronic Waste (in kg)",
+                            "Batteries (in kg)",
+                            "Paint cans (in kg)",
+                            "Chemicals (in kg)",
+                            "Household Medical Waste (in kg)"
+                        ],
+                        "hin": [
+                            "इलेक्ट्रॉनिक कचरा (किलोग्राम में)",
+                            "बैटरियाँ (किलोग्राम में)",
+                            "पेंट के डिब्बे (किलोग्राम में)",
+                            "रसायन (किलोग्राम में)",
+                            "घरेलू चिकित्सा अपशिष्ट (किलोग्राम में)"
+                        ],
+                        "mr": [
+                            "इलेक्ट्रॉनिक कचरा (किलोमध्ये)",
+                            "बॅटऱ्या (किलोमध्ये)",
+                            "रंगाचे डबे (किलोमध्ये)",
+                            "रसायने (किलोमध्ये)",
+                            "घरगुती वैद्यकीय कचरा (किलोमध्ये)"
+                        ]
+                    },
+                    "varName": "domesticHazardousWaste"
+                },
+                {
+                    "id": "field_1752667908825_5t18h9okd",
+                    "type": "text",
+                    "label": "Other",
+                    "labelLang": {
+                        "en": "Other",
+                        "hin": "अन्य",
+                        "mr": "इतर कचरा (किलोमध्ये)"
+                    },
+                    "placeholder": "Enter Other",
+                    "placeholderLang": {
+                        "en": "Enter Other",
+                        "hin": "अन्य",
+                        "mr": "इतर कचऱ्याचा (किलोमध्ये) उल्लेख करा..."
+                    },
+                    "required": false,
+                    "options": [],
+                    "varName": "others"
+                },
+                {
+                    "id": "field_1752667241202_efq9q2y1c",
+                    "type": "number",
+                    "label": "No. of households",
+                    "labelLang": {
+                        "en": "No. of households",
+                        "hin": "घरों की संख्या",
+                        "mr": "घरे (संख्या)"
+                    },
+                    "placeholder": "Enter No. of households",
+                    "placeholderLang": {
+                        "en": "Enter No. of households",
+                        "hin": "घरों की संख्या",
+                        "mr": "किती घरे आहेत ते लिहा..."
+                    },
+                    "required": false,
+                    "options": [],
+                    "varName": "noOfHouseholds"
+                },
+                {
+                    "id": "field_1752667252456_8k4r1wo74",
+                    "type": "number",
+                    "label": "Compost generated",
+                    "labelLang": {
+                        "en": "Compost generated",
+                        "hin": "उत्पन्न कंपोस्ट",
+                        "mr": "निर्मित कंपोस्ट (किलोमध्ये)"
+                    },
+                    "placeholder": "Compost generated",
+                    "placeholderLang": {
+                        "en": "Compost generated",
+                        "hin": "उत्पन्न कंपोस्ट",
+                        "mr": "निर्मित कंपोस्ट (किलोमध्ये)"
+                    },
+                    "required": false,
+                    "options": [],
+                    "varName": "compostGenerated"
+                },
+                {
+                    "id": "field_1752667283009_9vvm0ouhj",
+                    "type": "number",
+                    "label": "Recyclable generated",
+                    "labelLang": {
+                        "en": "Recyclable generated",
+                        "hin": "पुनर्चक्रण योग्य कचरा",
+                        "mr": "निर्मित पुर्नवापरा योग्य साहित्य (किलोमध्ये)"
+                    },
+                    "placeholder": "Recyclable generated",
+                    "placeholderLang": {
+                        "en": "Recyclable generated",
+                        "hin": "पुनर्चक्रण योग्य कचरा",
+                        "mr": "निर्मित पुर्नवापरा योग्य साहित्य (किलोमध्ये)"
+                    },
+                    "required": false,
+                    "options": [],
+                    "varName": "recyclableGenerated"
+                },
+                {
+                    "id": "field_1752667295281_za3g19rho",
+                    "type": "number",
+                    "label": "Revenue generated",
+                    "labelLang": {
+                        "en": "Revenue generated",
+                        "hin": "उत्पन्न अर्जित",
+                        "mr": "निर्मित उत्पन्न (रु.)"
+                    },
+                    "placeholder": "Enter Revenue generated",
+                    "placeholderLang": {
+                        "en": "Enter Revenue generated",
+                        "hin": "उत्पन्न अर्जित",
+                        "mr": "निर्मित उत्पन्न (रु.)"
+                    },
+                    "required": false,
+                    "options": [],
+                    "varName": "revenueGenerated"
+                }
+            ],
+            "appearance": {
+                "theme": "elegant",
+                "spacing": "comfortable",
+                "customCSS": "",
+                "fontStyle": "system",
+                "colorScheme": "green",
+                "borderRadius": "medium",
+                "backgroundPattern": "none"
+            },
+            "settings": {},
+            "is_published": true,
+            "created_at": "2025-07-11T12:39:11.313+00:00",
+            "updated_at": "2026-01-15T11:31:52.293312+00:00"
+        }
+    },
+    "error": null,
+    "message": "Zero Waste Form content"
+}

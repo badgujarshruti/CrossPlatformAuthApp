@@ -1,0 +1,17 @@
+{
+  "required": "{{label}} आवश्यक आहे.",
+  "invalidFormat": "{{label}} चे स्वरूप चुकीचे आहे.",
+  "rangeHint": "{{min}} ते {{max}} दरम्यान संख्या टाका",
+  "minHint": "किमान {{min}} टाका",
+  "maxHint": "कमाल {{max}} टाका",
+  "lengthRangeHint": "{{min}} ते {{max}} अक्षरे टाका",
+  "minLengthHint": "किमान {{min}} अक्षरे टाका",
+  "maxLengthHint": "कमाल {{max}} अक्षरे टाका",
+  "defaultPlaceholder": "{{label}} टाका",
+  "integerOnly": "कृपया पूर्ण संख्या टाका.",
+  "invalidNumber": "कृपया वैध संख्या टाका.",
+  "minValue": "मूल्य किमान {{min}} असावे.",
+  "maxValue": "मूल्य जास्तीत जास्त {{max}} असावे.",
+  "minLength": "किमान {{min}} अक्षरे असणे आवश्यक आहे.",
+  "maxLength": "जास्तीत जास्त {{max}} अक्षरे असू शकतात."
+}

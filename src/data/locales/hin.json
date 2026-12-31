@@ -1,0 +1,17 @@
+{
+  "required": "{{label}} आवश्यक है।",
+  "invalidFormat": "{{label}} का प्रारूप अमान्य है।",
+  "rangeHint": "{{min}} से {{max}} के बीच संख्या दर्ज करें",
+  "minHint": "न्यूनतम {{min}} दर्ज करें",
+  "maxHint": "अधिकतम {{max}} दर्ज करें",
+  "lengthRangeHint": "{{min}} से {{max}} अक्षर दर्ज करें",
+  "minLengthHint": "न्यूनतम {{min}} अक्षर दर्ज करें",
+  "maxLengthHint": "अधिकतम {{max}} अक्षर दर्ज करें",
+  "defaultPlaceholder": "{{label}} दर्ज करें",
+  "integerOnly": "कृपया पूर्ण संख्या दर्ज करें।",
+  "invalidNumber": "कृपया एक मान्य संख्या दर्ज करें।",
+  "minValue": "मान कम से कम {{min}} होना चाहिए।",
+  "maxValue": "मान अधिकतम {{max}} होना चाहिए।",
+  "minLength": "कम से कम {{min}} अक्षर होने चाहिए।",
+  "maxLength": "अधिकतम {{max}} अक्षर हो सकते हैं।"
+}

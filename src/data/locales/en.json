@@ -1,0 +1,15 @@
+{
+  "required": "{{label}} is required.",
+  "rangeHint": "Enter a value between {{min}} and {{max}}",
+  "minHint": "Minimum {{min}}",
+  "maxHint": "Maximum {{max}}",
+  "lengthRangeHint": "Enter {{min}} to {{max}} characters",
+  "minLengthHint": "Minimum {{min}} characters",
+  "maxLengthHint": "Maximum {{max}} characters",
+  "invalidNumber": "Please enter a valid number.",
+  "integerOnly": "Please enter a whole number.",
+  "minValue": "Value must be at least {{min}}.",
+  "maxValue": "Value must be at most {{max}}.",
+  "minLength": "Must be at least {{min}} characters.",
+  "maxLength": "Must be at most {{max}} characters."
+}

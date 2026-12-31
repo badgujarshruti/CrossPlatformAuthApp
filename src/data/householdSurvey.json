@@ -1,0 +1,736 @@
+{
+  "schemaVersion": 1,
+  "rendererVersion": 1,
+  "surveyId": "srv_demo_household",
+  "projectId": "prj_demo",
+  "version": 1,
+  "status": "PUBLISHED",
+  "reviewMode": "NONE",
+  "locales": ["en", "hi", "mr"],
+  "defaultLocale": "en",
+  "title": {
+    "en": "Household Survey (Demo)",
+    "hi": "घरेलू सर्वेक्षण (डेमो)",
+    "mr": "घरगुती सर्वेक्षण (डेमो)"
+  },
+  "description": {
+    "en": "Sample survey that uses all 26 field types.",
+    "hi": "नमूना सर्वेक्षण जिसमें सभी 26 प्रकार के फ़ील्ड हैं।",
+    "mr": "सर्व २६ प्रकारचे फील्ड असलेले नमुना सर्वेक्षण."
+  },
+  "settings": {
+    "requireGpsOnSubmit": true,
+    "allowSaveDraft": true,
+    "showProgress": true
+  },
+  "dedup": {
+    "keys": [["head_name", "village"], ["mobile"]],
+    "normalise": ["lowercase", "stripSpaces", "digitsOnly"]
+  },
+  "optionLists": {
+    "yes_no": [
+      { "value": "yes", "label": { "en": "Yes", "hi": "हाँ", "mr": "होय" } },
+      { "value": "no", "label": { "en": "No", "hi": "नहीं", "mr": "नाही" } }
+    ],
+    "house_types": [
+      { "value": "pucca", "label": { "en": "Pucca", "hi": "पक्का", "mr": "पक्के घर" } },
+      { "value": "semi_pucca", "label": { "en": "Semi-pucca", "hi": "अर्ध-पक्का", "mr": "अर्ध-पक्के घर" } },
+      { "value": "kutcha", "label": { "en": "Kutcha", "hi": "कच्चा", "mr": "कच्चे घर" } }
+    ],
+    "water_sources": [
+      { "value": "tap", "label": { "en": "Tap water", "hi": "नल का पानी", "mr": "नळाचे पाणी" } },
+      { "value": "handpump", "label": { "en": "Hand pump", "hi": "हैंडपंप", "mr": "हातपंप" } },
+      { "value": "well", "label": { "en": "Well", "hi": "कुआँ", "mr": "विहीर" } },
+      { "value": "tanker", "label": { "en": "Tanker", "hi": "टैंकर", "mr": "टँकर" } },
+      { "value": "other", "label": { "en": "Other", "hi": "अन्य", "mr": "इतर" } }
+    ],
+    "schemes": [
+      { "value": "pmay", "label": { "en": "Housing scheme", "hi": "आवास योजना", "mr": "घरकुल योजना" } },
+      { "value": "ujjwala", "label": { "en": "LPG connection scheme", "hi": "एलपीजी कनेक्शन योजना", "mr": "उज्ज्वला गॅस योजना" } },
+      { "value": "pension", "label": { "en": "Old-age pension", "hi": "वृद्धावस्था पेंशन", "mr": "वृद्धापकाळ निवृत्तीवेतन" } },
+      { "value": "ration", "label": { "en": "Ration card", "hi": "राशन कार्ड", "mr": "रेशन कार्ड" } },
+      { "value": "none", "label": { "en": "None", "hi": "कोई नहीं", "mr": "काहीही नाही" } }
+    ],
+    "genders": [
+      { "value": "female", "label": { "en": "Female", "hi": "महिला", "mr": "स्त्री" } },
+      { "value": "male", "label": { "en": "Male", "hi": "पुरुष", "mr": "पुरुष" } },
+      { "value": "other", "label": { "en": "Other", "hi": "अन्य", "mr": "इतर" } }
+    ],
+    "states": [
+      { "value": "MH", "label": { "en": "Maharashtra", "hi": "महाराष्ट्र", "mr": "महाराष्ट्र" } },
+      { "value": "UP", "label": { "en": "Uttar Pradesh", "hi": "उत्तर प्रदेश", "mr": "उत्तर प्रदेश" } }
+    ],
+    "districts": [
+      { "value": "MH_PUNE", "parent": "MH", "label": { "en": "Pune", "hi": "पुणे", "mr": "पुणे" } },
+      { "value": "MH_NASHIK", "parent": "MH", "label": { "en": "Nashik", "hi": "नाशिक", "mr": "नाशिक" } },
+      { "value": "UP_LUCKNOW", "parent": "UP", "label": { "en": "Lucknow", "hi": "लखनऊ", "mr": "लखनौ" } }
+    ],
+    "blocks": [
+      { "value": "MH_PUNE_HAVELI", "parent": "MH_PUNE", "label": { "en": "Haveli", "hi": "हवेली", "mr": "हवेली" } },
+      { "value": "MH_PUNE_MULSHI", "parent": "MH_PUNE", "label": { "en": "Mulshi", "hi": "मुलशी", "mr": "मुळशी" } },
+      { "value": "MH_NASHIK_SINNAR", "parent": "MH_NASHIK", "label": { "en": "Sinnar", "hi": "सिन्नर", "mr": "सिन्नर" } },
+      { "value": "UP_LUCKNOW_MALIHABAD", "parent": "UP_LUCKNOW", "label": { "en": "Malihabad", "hi": "मलिहाबाद", "mr": "मलिहाबाद" } }
+    ],
+    "amenity_status": [
+      { "value": "available", "label": { "en": "Available", "hi": "उपलब्ध", "mr": "उपलब्ध" } },
+      { "value": "partial", "label": { "en": "Partial", "hi": "आंशिक", "mr": "आंशिक" } },
+      { "value": "not_available", "label": { "en": "Not available", "hi": "उपलब्ध नहीं", "mr": "उपलब्ध नाही" } }
+    ]
+  },
+  "pages": [
+    {
+      "id": "p_intro",
+      "title": { "en": "Consent", "hi": "सहमति", "mr": "संमती" },
+      "sections": [
+        {
+          "id": "s_consent",
+          "title": { "en": "Before you start", "hi": "शुरू करने से पहले", "mr": "सुरू करण्यापूर्वी" },
+          "fields": [
+            {
+              "id": "consent_note",
+              "type": "note",
+              "dataType": "none",
+              "label": {
+                "en": "Read this to the respondent: your answers are used only for this programme and kept confidential.",
+                "hi": "उत्तरदाता को पढ़कर सुनाएँ: आपके उत्तर केवल इस कार्यक्रम के लिए उपयोग होंगे और गोपनीय रखे जाएँगे।",
+                "mr": "उत्तरदात्याला वाचून दाखवा: तुमची उत्तरे केवळ या कार्यक्रमासाठी वापरली जातील आणि गोपनीय ठेवली जातील."
+              }
+            },
+            {
+              "id": "consent_given",
+              "type": "radio",
+              "dataType": "string",
+              "label": {
+                "en": "Does the respondent agree to take part?",
+                "hi": "क्या उत्तरदाता भाग लेने के लिए सहमत है?",
+                "mr": "उत्तरदाता सहभागी होण्यास सहमत आहे का?"
+              },
+              "optionsList": "yes_no",
+              "required": true,
+              "validations": [
+                {
+                  "id": "v_consent_yes",
+                  "rule": { "==": [{ "var": "consent_given" }, "yes"] },
+                  "message": {
+                    "en": "Respondent declined consent. Remaining survey steps are skipped — click Submit to record this visit.",
+                    "hi": "उत्तरदाता ने सहमति नहीं दी। शेष चरण छोड़े गए हैं — इस विज़िट को दर्ज करने के लिए सबमिट करें।",
+                    "mr": "उत्तरदात्याने संमती नाकारली आहे. पुढील टप्पे वगळले आहेत — ही भेट नोंदवण्यासाठी सबमिट करा."
+                  },
+                  "severity": "WARN"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p_household",
+      "title": { "en": "Household details", "hi": "परिवार का विवरण", "mr": "कुटुंबाचा तपशील" },
+      "visibleIf": { "==": [{ "var": "consent_given" }, "yes"] },
+      "sections": [
+        {
+          "id": "s_basic",
+          "title": { "en": "Head of household", "hi": "परिवार का मुखिया", "mr": "कुटुंबप्रमुख" },
+          "fields": [
+            {
+              "id": "head_name",
+              "type": "text",
+              "dataType": "string",
+              "label": {
+                "en": "Name of head of household",
+                "hi": "परिवार के मुखिया का नाम",
+                "mr": "कुटुंबप्रमुखाचे नाव"
+              },
+              "required": true,
+              "minLength": 2,
+              "maxLength": 100,
+              "pattern": { "regex": "^[\\p{L} .'-]+$" },
+              "patternMessage": {
+                "en": "Use letters only.",
+                "hi": "केवल अक्षरों का प्रयोग करें।",
+                "mr": "फक्त अक्षरे वापरा."
+              }
+            },
+            {
+              "id": "address",
+              "type": "longtext",
+              "dataType": "string",
+              "label": { "en": "Full address", "hi": "पूरा पता", "mr": "पूर्ण पत्ता" },
+              "help": {
+                "en": "House number, street and landmark.",
+                "hi": "मकान नंबर, गली और नज़दीकी स्थान।",
+                "mr": "घर क्रमांक, रस्ता आणि जवळची खूण."
+              },
+              "required": true,
+              "minLength": 10,
+              "maxLength": 500
+            },
+            {
+              "id": "household_members",
+              "type": "number",
+              "dataType": "integer",
+              "label": {
+                "en": "Number of household members",
+                "hi": "परिवार के सदस्यों की संख्या",
+                "mr": "कुटुंबातील सदस्यांची संख्या"
+              },
+              "required": true,
+              "min": 1,
+              "max": 30,
+              "integerOnly": true
+            },
+            {
+              "id": "monthly_income",
+              "type": "decimal",
+              "dataType": "number",
+              "label": {
+                "en": "Monthly household income (₹)",
+                "hi": "मासिक पारिवारिक आय (₹)",
+                "mr": "मासिक कौटुंबिक उत्पन्न (₹)"
+              },
+              "required": true,
+              "min": 0,
+              "max": 1000000,
+              "decimals": 2,
+              "validations": [
+                {
+                  "id": "v_income_high",
+                  "rule": { "<=": [{ "var": "monthly_income" }, 200000] },
+                  "message": {
+                    "en": "Income above ₹2,00,000 a month is unusual. Please confirm.",
+                    "hi": "₹2,00,000 प्रति माह से अधिक आय असामान्य है। कृपया पुष्टि करें।",
+                    "mr": "दरमहा ₹२,००,००० पेक्षा जास्त उत्पन्न असामान्य आहे. कृपया खात्री करा."
+                  },
+                  "severity": "WARN"
+                }
+              ]
+            },
+            {
+              "id": "contact_email",
+              "type": "email",
+              "dataType": "string",
+              "label": { "en": "Email (optional)", "hi": "ईमेल (वैकल्पिक)", "mr": "ईमेल (ऐच्छिक)" },
+              "required": false,
+              "maxLength": 254,
+              "pattern": { "preset": "EMAIL" }
+            },
+            {
+              "id": "mobile",
+              "type": "phone",
+              "dataType": "string",
+              "label": { "en": "Mobile number", "hi": "मोबाइल नंबर", "mr": "मोबाईल क्रमांक" },
+              "required": true,
+              "pattern": { "preset": "IN_MOBILE" },
+              "patternMessage": {
+                "en": "Enter a 10-digit mobile number starting with 6 to 9.",
+                "hi": "6 से 9 से शुरू होने वाला 10 अंकों का मोबाइल नंबर दर्ज करें।",
+                "mr": "६ ते ९ ने सुरू होणारा १० अंकी मोबाईल क्रमांक टाका."
+              }
+            }
+          ]
+        },
+        {
+          "id": "s_location_admin",
+          "title": { "en": "Location", "hi": "स्थान", "mr": "ठिकाण" },
+          "fields": [
+            {
+              "id": "state",
+              "type": "dropdown",
+              "dataType": "string",
+              "label": { "en": "State", "hi": "राज्य", "mr": "राज्य" },
+              "optionsList": "states",
+              "required": true
+            },
+            {
+              "id": "district",
+              "type": "cascade",
+              "dataType": "string",
+              "label": { "en": "District", "hi": "ज़िला", "mr": "जिल्हा" },
+              "optionsList": "districts",
+              "parentField": "state",
+              "required": true
+            },
+            {
+              "id": "block",
+              "type": "cascade",
+              "dataType": "string",
+              "label": { "en": "Block", "hi": "ब्लॉक", "mr": "तालुका" },
+              "optionsList": "blocks",
+              "parentField": "district",
+              "required": true
+            },
+            {
+              "id": "village",
+              "type": "text",
+              "dataType": "string",
+              "label": { "en": "Village or ward", "hi": "गाँव या वार्ड", "mr": "गाव किंवा प्रभाग" },
+              "required": true,
+              "minLength": 2,
+              "maxLength": 100
+            },
+            {
+              "id": "pin_code",
+              "type": "text",
+              "dataType": "string",
+              "label": { "en": "PIN code", "hi": "पिन कोड", "mr": "पिन कोड" },
+              "required": true,
+              "pattern": { "preset": "IN_PIN_CODE" },
+              "patternMessage": {
+                "en": "Enter a valid 6-digit PIN code.",
+                "hi": "मान्य 6 अंकों का पिन कोड दर्ज करें।",
+                "mr": "वैध ६ अंकी पिन कोड टाका."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p_living",
+      "title": { "en": "Living conditions", "hi": "रहन-सहन", "mr": "राहणीमान" },
+      "visibleIf": { "==": [{ "var": "consent_given" }, "yes"] },
+      "sections": [
+        {
+          "id": "s_house",
+          "title": { "en": "House and water", "hi": "मकान और पानी", "mr": "घर आणि पाणी" },
+          "fields": [
+            {
+              "id": "house_type",
+              "type": "dropdown",
+              "dataType": "string",
+              "label": { "en": "Type of house", "hi": "मकान का प्रकार", "mr": "घराचा प्रकार" },
+              "optionsList": "house_types",
+              "required": true
+            },
+            {
+              "id": "has_toilet",
+              "type": "radio",
+              "dataType": "string",
+              "label": {
+                "en": "Does the house have a toilet?",
+                "hi": "क्या घर में शौचालय है?",
+                "mr": "घरात शौचालय आहे का?"
+              },
+              "optionsList": "yes_no",
+              "required": true
+            },
+            {
+              "id": "water_sources",
+              "type": "checkboxes",
+              "dataType": "string[]",
+              "label": {
+                "en": "Sources of drinking water",
+                "hi": "पीने के पानी के स्रोत",
+                "mr": "पिण्याच्या पाण्याचे स्रोत"
+              },
+              "optionsList": "water_sources",
+              "required": true,
+              "minSelect": 1,
+              "maxSelect": 5
+            },
+            {
+              "id": "water_source_other",
+              "type": "text",
+              "dataType": "string",
+              "label": { "en": "Other water source", "hi": "अन्य जल स्रोत", "mr": "इतर पाण्याचा स्रोत" },
+              "visibleIf": { "in": ["other", { "var": "water_sources" }] },
+              "required": true,
+              "maxLength": 100
+            },
+            {
+              "id": "schemes_availed",
+              "type": "multiselect",
+              "dataType": "string[]",
+              "label": {
+                "en": "Government schemes availed",
+                "hi": "प्राप्त सरकारी योजनाएँ",
+                "mr": "मिळालेल्या सरकारी योजना"
+              },
+              "optionsList": "schemes",
+              "required": true,
+              "minSelect": 1,
+              "maxSelect": 5,
+              "validations": [
+                {
+                  "id": "v_none_exclusive",
+                  "rule": {
+                    "or": [
+                      { "!": { "in": ["none", { "var": "schemes_availed" }] } },
+                      { "==": [{ "len": { "var": "schemes_availed" } }, 1] }
+                    ]
+                  },
+                  "message": {
+                    "en": "'None' cannot be selected with other schemes.",
+                    "hi": "'कोई नहीं' को अन्य योजनाओं के साथ नहीं चुना जा सकता।",
+                    "mr": "'काहीही नाही' हे इतर योजनांसोबत निवडता येत नाही."
+                  },
+                  "severity": "BLOCK"
+                }
+              ]
+            },
+            {
+              "id": "amenities",
+              "type": "matrix",
+              "dataType": "object",
+              "label": { "en": "Amenities in the area", "hi": "क्षेत्र में सुविधाएँ", "mr": "परिसरातील सुविधा" },
+              "required": true,
+              "rows": [
+                { "id": "electricity", "label": { "en": "Electricity", "hi": "बिजली", "mr": "वीज" } },
+                { "id": "piped_water", "label": { "en": "Piped water", "hi": "नल जल", "mr": "नळाचे पाणी" } },
+                { "id": "road", "label": { "en": "All-weather road", "hi": "पक्की सड़क", "mr": "पक्का रस्ता" } },
+                { "id": "school", "label": { "en": "School within 2 km", "hi": "2 किमी के भीतर स्कूल", "mr": "२ किमीच्या आत शाळा" } }
+              ],
+              "columns": { "optionsList": "amenity_status" },
+              "cellType": "radio",
+              "requireAllRows": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p_members",
+      "title": { "en": "Family members", "hi": "परिवार के सदस्य", "mr": "कुटुंबातील सदस्य" },
+      "visibleIf": { "==": [{ "var": "consent_given" }, "yes"] },
+      "sections": [
+        {
+          "id": "s_members",
+          "title": { "en": "Members", "hi": "सदस्य", "mr": "सदस्य" },
+          "fields": [
+            {
+              "id": "family_members",
+              "type": "repeat",
+              "dataType": "object[]",
+              "label": {
+                "en": "Add each family member",
+                "hi": "परिवार के प्रत्येक सदस्य को जोड़ें",
+                "mr": "कुटुंबातील प्रत्येक सदस्य जोडा"
+              },
+              "required": true,
+              "minRows": 1,
+              "maxRows": 30,
+              "addButtonLabel": { "en": "Add member", "hi": "सदस्य जोड़ें", "mr": "सदस्य जोडा" },
+              "fields": [
+                {
+                  "id": "member_name",
+                  "type": "text",
+                  "dataType": "string",
+                  "label": { "en": "Name", "hi": "नाम", "mr": "नाव" },
+                  "required": true,
+                  "minLength": 2,
+                  "maxLength": 100
+                },
+                {
+                  "id": "member_age",
+                  "type": "number",
+                  "dataType": "integer",
+                  "label": { "en": "Age (years)", "hi": "आयु (वर्ष)", "mr": "वय (वर्षे)" },
+                  "required": true,
+                  "min": 0,
+                  "max": 120,
+                  "integerOnly": true
+                },
+                {
+                  "id": "member_gender",
+                  "type": "radio",
+                  "dataType": "string",
+                  "label": { "en": "Gender", "hi": "लिंग", "mr": "लिंग" },
+                  "optionsList": "genders",
+                  "required": true
+                },
+                {
+                  "id": "member_in_school",
+                  "type": "radio",
+                  "dataType": "string",
+                  "label": {
+                    "en": "Currently in school?",
+                    "hi": "क्या अभी स्कूल जाते हैं?",
+                    "mr": "सध्या शाळेत जातात का?"
+                  },
+                  "optionsList": "yes_no",
+                  "visibleIf": {
+                    "and": [
+                      { ">=": [{ "var": "member_age" }, 5] },
+                      { "<=": [{ "var": "member_age" }, 18] }
+                    ]
+                  },
+                  "required": true
+                }
+              ],
+              "validations": [
+                {
+                  "id": "v_members_match",
+                  "rule": { "==": [{ "len": { "var": "family_members" } }, { "var": "household_members" }] },
+                  "message": {
+                    "en": "Members added do not match the household size entered earlier.",
+                    "hi": "जोड़े गए सदस्य पहले दर्ज परिवार के आकार से मेल नहीं खाते।",
+                    "mr": "जोडलेले सदस्य आधी टाकलेल्या कुटुंब संख्येशी जुळत नाहीत."
+                  },
+                  "severity": "WARN"
+                }
+              ]
+            },
+            {
+              "id": "children_in_school",
+              "type": "calculated",
+              "dataType": "integer",
+              "label": {
+                "en": "Children in school",
+                "hi": "स्कूल जाने वाले बच्चे",
+                "mr": "शाळेत जाणारी मुले"
+              },
+              "expression": {
+                "reduce": [
+                  { "var": "family_members" },
+                  { "+": [{ "var": "accumulator" }, { "if": [{ "==": [{ "var": "current.member_in_school" }, "yes"] }, 1, 0] }] },
+                  0
+                ]
+              }
+            },
+            {
+              "id": "per_capita_income",
+              "type": "calculated",
+              "dataType": "number",
+              "label": {
+                "en": "Per-person monthly income (₹)",
+                "hi": "प्रति व्यक्ति मासिक आय (₹)",
+                "mr": "दरडोई मासिक उत्पन्न (₹)"
+              },
+              "decimals": 2,
+              "expression": {
+                "if": [
+                  { ">": [{ "var": "household_members" }, 0] },
+                  { "/": [{ "var": "monthly_income" }, { "var": "household_members" }] },
+                  null
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p_visit",
+      "title": { "en": "Visit details", "hi": "भ्रमण का विवरण", "mr": "भेटीचा तपशील" },
+      "visibleIf": { "==": [{ "var": "consent_given" }, "yes"] },
+      "sections": [
+        {
+          "id": "s_visit",
+          "title": { "en": "Date, time and place", "hi": "तारीख, समय और स्थान", "mr": "तारीख, वेळ आणि ठिकाण" },
+          "fields": [
+            {
+              "id": "visit_date",
+              "type": "date",
+              "dataType": "date",
+              "format": "YYYY-MM-DD",
+              "label": { "en": "Date of visit", "hi": "भ्रमण की तारीख", "mr": "भेटीची तारीख" },
+              "required": true,
+              "default": { "ref": "today" },
+              "min": { "ref": "today", "offsetDays": -7 },
+              "max": { "ref": "today", "offsetDays": 0 }
+            },
+            {
+              "id": "visit_time",
+              "type": "time",
+              "dataType": "time",
+              "format": "HH:mm",
+              "label": { "en": "Time of visit", "hi": "भ्रमण का समय", "mr": "भेटीची वेळ" },
+              "required": true,
+              "min": "07:00",
+              "max": "19:00"
+            },
+            {
+              "id": "last_survey_at",
+              "type": "datetime",
+              "dataType": "datetime",
+              "format": "YYYY-MM-DDTHH:mm:ss",
+              "label": {
+                "en": "Date and time of the last survey at this house (if any)",
+                "hi": "इस घर में पिछले सर्वेक्षण की तारीख और समय (यदि कोई हो)",
+                "mr": "या घरातील मागील सर्वेक्षणाची तारीख आणि वेळ (असल्यास)"
+              },
+              "required": false,
+              "validations": [
+                {
+                  "id": "v_last_before_visit",
+                  "rule": {
+                    "or": [
+                      { "missing": ["last_survey_at"] },
+                      { "<": [{ "var": "last_survey_at" }, { "var": "visit_date" }] }
+                    ]
+                  },
+                  "message": {
+                    "en": "The last survey must be before today's visit.",
+                    "hi": "पिछला सर्वेक्षण आज के भ्रमण से पहले का होना चाहिए।",
+                    "mr": "मागील सर्वेक्षण आजच्या भेटीपूर्वीचे असावे."
+                  },
+                  "severity": "BLOCK"
+                }
+              ]
+            },
+            {
+              "id": "house_location",
+              "type": "gps",
+              "dataType": "geo",
+              "label": {
+                "en": "GPS location of the house",
+                "hi": "घर की जीपीएस स्थिति",
+                "mr": "घराचे जीपीएस (GPS) ठिकाण"
+              },
+              "help": {
+                "en": "Stand at the main door and capture.",
+                "hi": "मुख्य दरवाज़े पर खड़े होकर दर्ज करें।",
+                "mr": "मुख्य दरवाजावर उभे राहून लोकेशन घ्या."
+              },
+              "required": true,
+              "minAccuracyM": 30,
+              "allowManualEntry": false
+            },
+            {
+              "id": "water_point_location",
+              "type": "mappin",
+              "dataType": "geo",
+              "label": {
+                "en": "Mark the nearest water point on the map",
+                "hi": "नक्शे पर निकटतम जल स्रोत चिह्नित करें",
+                "mr": "नकाशावर जवळचा पाण्याचा स्रोत चिन्हांकित करा"
+              },
+              "required": false,
+              "maxDistanceFromField": { "field": "house_location", "meters": 2000 }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p_evidence",
+      "title": { "en": "Evidence", "hi": "साक्ष्य", "mr": "पुरावे आणि कागदपत्रे" },
+      "visibleIf": { "==": [{ "var": "consent_given" }, "yes"] },
+      "sections": [
+        {
+          "id": "s_media",
+          "title": {
+            "en": "Photos, recordings and documents",
+            "hi": "फ़ोटो, रिकॉर्डिंग और दस्तावेज़",
+            "mr": "फोटो, रेकॉर्डिंग आणि कागदपत्रे"
+          },
+          "fields": [
+            {
+              "id": "house_photo",
+              "type": "photo",
+              "dataType": "media[]",
+              "label": { "en": "Photo of the house", "hi": "घर की फ़ोटो", "mr": "घराचा फोटो" },
+              "required": true,
+              "minCount": 1,
+              "maxCount": 3,
+              "maxSizeMB": 5,
+              "accept": ["image/jpeg", "image/png"],
+              "source": ["camera"],
+              "requireGeoTag": true
+            },
+            {
+              "id": "toilet_photo",
+              "type": "photo",
+              "dataType": "media[]",
+              "label": { "en": "Photo of the toilet", "hi": "शौचालय की फ़ोटो", "mr": "शौचालयाचा फोटो" },
+              "visibleIf": { "==": [{ "var": "has_toilet" }, "yes"] },
+              "required": true,
+              "minCount": 1,
+              "maxCount": 2,
+              "maxSizeMB": 5,
+              "accept": ["image/jpeg", "image/png"],
+              "source": ["camera"]
+            },
+            {
+              "id": "walkthrough_video",
+              "type": "video",
+              "dataType": "media[]",
+              "label": {
+                "en": "Short video of the surroundings",
+                "hi": "आसपास का छोटा वीडियो",
+                "mr": "परिसराचा छोटा व्हिडिओ"
+              },
+              "required": false,
+              "maxCount": 1,
+              "maxDurationSec": 60,
+              "maxSizeMB": 50,
+              "accept": ["video/mp4"]
+            },
+            {
+              "id": "voice_note",
+              "type": "audio",
+              "dataType": "media[]",
+              "label": {
+                "en": "Voice note (optional)",
+                "hi": "वॉइस नोट (वैकल्पिक)",
+                "mr": "व्हॉइस नोट (ऐच्छिक)"
+              },
+              "required": false,
+              "maxCount": 1,
+              "maxDurationSec": 120,
+              "maxSizeMB": 10,
+              "accept": ["audio/mp4", "audio/aac"]
+            },
+            {
+              "id": "ration_card_doc",
+              "type": "file",
+              "dataType": "media[]",
+              "label": {
+                "en": "Supporting Document (PDF, Word, or Photo)",
+                "hi": "दस्तावेज़ अपलोड करें (पीडीएफ़, वर्ड या फ़ोटो)",
+                "mr": "कागदपत्रे अपलोड करा (PDF, Word किंवा फोटो)"
+              },
+              "required": false,
+              "maxCount": 2,
+              "maxSizeMB": 10,
+              "accept": [
+                "application/pdf",
+                "application/msword",
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "image/jpeg",
+                "image/png"
+              ]
+            },
+            {
+              "id": "ration_card_qr",
+              "type": "barcode",
+              "dataType": "string",
+              "label": {
+                "en": "Scan Household / Ration Card QR or Barcode",
+                "hi": "राशन कार्ड का क्यूआर या बारकोड स्कैन करें",
+                "mr": "रेशन कार्डचा QR किंवा बारकोड स्कॅन करा"
+              },
+              "required": false,
+              "formats": ["QR_CODE", "CODE_128"],
+              "allowManualEntry": true,
+              "maxLength": 50,
+              "pattern": { "regex": "^[A-Za-z0-9-]{6,50}$" },
+              "patternMessage": {
+                "en": "Use 6 to 50 letters, digits or hyphens.",
+                "hi": "6 से 50 अक्षर, अंक या हाइफ़न प्रयोग करें।",
+                "mr": "६ ते ५० अक्षरे, अंक किंवा हायफन वापरा."
+              }
+            },
+            {
+              "id": "respondent_signature",
+              "type": "signature",
+              "dataType": "media",
+              "label": {
+                "en": "Respondent's signature",
+                "hi": "उत्तरदाता के हस्ताक्षर",
+                "mr": "उत्तरदात्याची स्वाक्षरी"
+              },
+              "help": {
+                "en": "A thumb impression photo can be used if the respondent cannot sign.",
+                "hi": "यदि उत्तरदाता हस्ताक्षर नहीं कर सकते तो अंगूठे के निशान की फ़ोटो ली जा सकती है।",
+                "mr": "उत्तरदात्याला सही करता येत नसल्यास अंगठ्याच्या ठशाचा फोटो घेता येईल."
+              },
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

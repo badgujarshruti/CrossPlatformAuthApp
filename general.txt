@@ -1,0 +1,54 @@
+npm run web
+npm run android
+adb reverse tcp:8081 tcp:8081
+npm start
+
+
+npx tsc --noEmit
+
+
+
+++++++++++++=+++++++++++++
+cd sync-server
+node server.js
+
+
+
+
+
+
+
+
+
+adb devices
+adb reverse --remove-all
+adb reverse tcp:8081 tcp:8081
+adb reverse tcp:4000 tcp:4000
+adb reverse --list
+====================================================================
+npx react-native start --reset-cache
+npx react-native run-android
+
+
+
+
+
+
+================
+git steps
+cd C:\Projects\CrossPlatformAuthApp
+If this project is NOT a Git repo yet:
+
+Create a new empty repository on GitHub (e.g., CrossPlatformAuthApp).
+
+Run:
+git init
+git add .
+git commit -m "Update sync-server for cloud deployment and admin viewer"
+git branch -M main
+git remote add origin https://github.com/badgujarshruti/CrossPlatformAuthApp.git
+git push -u origin main
+
+git remote set-url origin https://github.com/badgujarshruti/CrossPlatformAuthApp.git
+git remote -v
+git push -u origin main
