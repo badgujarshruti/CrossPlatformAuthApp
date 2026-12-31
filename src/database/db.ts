@@ -16,7 +16,7 @@ export interface FormSubmissionRecord {
   submittedAt: string;
 }
 
-const SYNC_API_URL = 'http://localhost:4000/api/submissions';
+const SYNC_API_URL = 'https://taskflow-sync-server.onrender.com/api/submissions';
 
 function isDraftRow(item: { formTitle: string; summaryText: string; payloadJson: string }): boolean {
   return (
@@ -29,11 +29,49 @@ function isDraftRow(item: { formTitle: string; summaryText: string; payloadJson:
   );
 }
 
+/**
+ * Strips heavy inline base64 / dataUrl blobs from a synced record's payload_json
+ * so browser storage (localStorage / IndexedDB) doesn't hit QuotaExceededError
+ * after submitting multiple forms with media.
+ */
+function stripSyncedPayloadMedia(payloadJson: string): string {
+  try {
+    const parsed = JSON.parse(payloadJson);
+
+    const cleanValue = (val: any): any => {
+      if (Array.isArray(val)) return val.map(cleanValue);
+      if (val && typeof val === 'object') {
+        const copy: Record<string, any> = { ...val };
+        if (typeof copy.base64 === 'string' && copy.base64.length > 0) {
+          delete copy.base64;
+        }
+        if (typeof copy.dataUrl === 'string' && copy.dataUrl.startsWith('data:')) {
+          delete copy.dataUrl;
+        }
+        if (typeof copy.uri === 'string' && copy.uri.startsWith('data:') && copy.url) {
+          copy.uri = copy.url;
+        }
+        for (const k of Object.keys(copy)) {
+          copy[k] = cleanValue(copy[k]);
+        }
+        return copy;
+      }
+      return val;
+    };
+
+    return JSON.stringify(cleanValue(parsed));
+  } catch {
+    return payloadJson;
+  }
+}
+
 class DatabaseService {
   private driver = new PlatformSqliteDriver();
   private initialized = false;
   // Prevents in-flight sync pulls from re-inserting records the user just deleted
   private recentlyDeletedKeys = new Set<string>();
+  private lastActiveUserId = '';
+  private onlineListenerRegistered = false;
 
   public async init(): Promise<void> {
     if (this.initialized) return;
@@ -61,14 +99,31 @@ class DatabaseService {
       ON form_submissions (user_id, form_id);
     `);
 
+    this.registerBrowserOnlineListener();
     this.initialized = true;
+  }
+
+  /** Automatically syncs pending offline forms when the browser reconnects to the internet */
+  private registerBrowserOnlineListener(): void {
+    if (this.onlineListenerRegistered) return;
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('online', () => {
+        if (this.lastActiveUserId) {
+          this.syncWithServer(this.lastActiveUserId).catch(() => {});
+        }
+      });
+      this.onlineListenerRegistered = true;
+    }
   }
 
   public async insertSubmission(
     record: Omit<FormSubmissionRecord, 'id' | 'syncStatus'> & { syncStatus?: SyncStatus }
   ): Promise<number> {
     await this.init();
+    this.lastActiveUserId = record.userId;
     const status: SyncStatus = record.syncStatus || 'pending';
+    const finalPayload =
+      status === 'synced' ? stripSyncedPayloadMedia(record.payloadJson) : record.payloadJson;
 
     const result = await this.driver.execute(
       `INSERT INTO form_submissions 
@@ -82,7 +137,7 @@ class DatabaseService {
         record.userName,
         record.languageMode,
         record.summaryText,
-        record.payloadJson,
+        finalPayload,
         status,
         record.submittedAt,
       ]
@@ -103,6 +158,7 @@ class DatabaseService {
     payloadJson: string;
     submittedAt: string;
   }): Promise<boolean> {
+    this.lastActiveUserId = record.userId;
     try {
       const res = await fetch(`${SYNC_API_URL}/sync`, {
         method: 'POST',
@@ -117,6 +173,7 @@ class DatabaseService {
 
   /** Subscribes to live SQLite changes via Server-Sent Events (SSE) with automatic fallback */
   public subscribeToRealtimeUpdates(userId: string, onUpdate: () => void): () => void {
+    this.lastActiveUserId = userId;
     const EventSourceCtor = (globalThis as any).EventSource;
     if (EventSourceCtor) {
       const es = new EventSourceCtor(`${SYNC_API_URL}/stream`);
@@ -151,6 +208,7 @@ class DatabaseService {
 
   public async getSubmissionsByUser(userId: string): Promise<FormSubmissionRecord[]> {
     await this.init();
+    this.lastActiveUserId = userId;
     const result = await this.driver.execute(
       `SELECT * FROM form_submissions WHERE user_id = ? ORDER BY id DESC`,
       [userId]
@@ -158,20 +216,34 @@ class DatabaseService {
     return this.mapRows(result.rows);
   }
 
-  public async getPendingSyncRecords(): Promise<FormSubmissionRecord[]> {
+  public async getPendingSyncRecords(userId?: string): Promise<FormSubmissionRecord[]> {
     await this.init();
+    if (userId) {
+      const result = await this.driver.execute(
+        `SELECT * FROM form_submissions WHERE sync_status = 'pending' AND user_id = ? ORDER BY id ASC`,
+        [userId]
+      );
+      return this.mapRows(result.rows);
+    }
     const result = await this.driver.execute(
       `SELECT * FROM form_submissions WHERE sync_status = 'pending' ORDER BY id ASC`
     );
     return this.mapRows(result.rows);
   }
 
-  public async markAsSynced(id: number): Promise<void> {
+  public async markAsSynced(id: number, compactPayloadJson?: string): Promise<void> {
     await this.init();
-    await this.driver.execute(
-      `UPDATE form_submissions SET sync_status = 'synced' WHERE id = ?`,
-      [id]
-    );
+    if (compactPayloadJson) {
+      await this.driver.execute(
+        `UPDATE form_submissions SET sync_status = 'synced', payload_json = ? WHERE id = ?`,
+        [compactPayloadJson, id]
+      );
+    } else {
+      await this.driver.execute(
+        `UPDATE form_submissions SET sync_status = 'synced' WHERE id = ?`,
+        [id]
+      );
+    }
   }
 
   /** Deletes a specific submission (and all duplicate Live snapshots if it is a draft) */
@@ -239,8 +311,10 @@ class DatabaseService {
 
   public async syncWithServer(userId: string): Promise<void> {
     await this.init();
+    this.lastActiveUserId = userId;
     try {
-      const pending = await this.getPendingSyncRecords();
+      // 1. Push only this user's pending records
+      const pending = await this.getPendingSyncRecords(userId);
       if (pending.length > 0) {
         const payload = pending.map((r) => ({
           clientUid: r.clientUid || `${r.userId}_${r.submittedAt}_${r.id}`,
@@ -262,11 +336,13 @@ class DatabaseService {
 
         if (pushRes.ok) {
           for (const item of pending) {
-            await this.markAsSynced(item.id);
+            const compactPayload = stripSyncedPayloadMedia(item.payloadJson);
+            await this.markAsSynced(item.id, compactPayload);
           }
         }
       }
 
+      // 2. Pull only this user's records from central SQLite
       const pullRes = await fetch(`${SYNC_API_URL}?userId=${encodeURIComponent(userId)}`);
       if (pullRes.ok) {
         const { rows } = await pullRes.json();
@@ -284,7 +360,7 @@ class DatabaseService {
               userName: remote.user_name,
               languageMode: remote.language_mode,
               summaryText: remote.summary_text || '',
-              payloadJson: remote.payload_json,
+              payloadJson: stripSyncedPayloadMedia(remote.payload_json),
               syncStatus: 'synced',
               submittedAt: remote.submitted_at,
             });
