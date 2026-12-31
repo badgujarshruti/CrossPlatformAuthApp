@@ -29,11 +29,6 @@ function isDraftRow(item: { formTitle: string; summaryText: string; payloadJson:
   );
 }
 
-/**
- * Strips heavy inline base64 / dataUrl blobs from a synced record's payload_json
- * so browser storage (localStorage / IndexedDB) doesn't hit QuotaExceededError
- * after submitting multiple forms with media.
- */
 function stripSyncedPayloadMedia(payloadJson: string): string {
   try {
     const parsed = JSON.parse(payloadJson);
@@ -68,7 +63,6 @@ function stripSyncedPayloadMedia(payloadJson: string): string {
 class DatabaseService {
   private driver = new PlatformSqliteDriver();
   private initialized = false;
-  // Prevents in-flight sync pulls from re-inserting records the user just deleted
   private recentlyDeletedKeys = new Set<string>();
   private lastActiveUserId = '';
   private onlineListenerRegistered = false;
@@ -94,6 +88,13 @@ class DatabaseService {
       );
     `);
 
+    // Ensure older cached web/mobile DBs have the client_uid column
+    try {
+      await this.driver.execute(`ALTER TABLE form_submissions ADD COLUMN client_uid TEXT;`);
+    } catch {
+      // Column already exists
+    }
+
     await this.driver.execute(`
       CREATE INDEX IF NOT EXISTS idx_submissions_user_form
       ON form_submissions (user_id, form_id);
@@ -103,7 +104,6 @@ class DatabaseService {
     this.initialized = true;
   }
 
-  /** Automatically syncs pending offline forms when the browser reconnects to the internet */
   private registerBrowserOnlineListener(): void {
     if (this.onlineListenerRegistered) return;
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
@@ -146,7 +146,6 @@ class DatabaseService {
     return result.insertId ?? 1;
   }
 
-  /** Pushes a single live session/draft/submission directly to central SQLite in real time */
   public async pushRealtimeRecord(record: {
     clientUid: string;
     formId: string;
@@ -171,7 +170,6 @@ class DatabaseService {
     }
   }
 
-  /** Subscribes to live SQLite changes via Server-Sent Events (SSE) with automatic fallback */
   public subscribeToRealtimeUpdates(userId: string, onUpdate: () => void): () => void {
     this.lastActiveUserId = userId;
     const EventSourceCtor = (globalThis as any).EventSource;
@@ -210,7 +208,7 @@ class DatabaseService {
     await this.init();
     this.lastActiveUserId = userId;
     const result = await this.driver.execute(
-      `SELECT * FROM form_submissions WHERE user_id = ? ORDER BY id DESC`,
+      `SELECT * FROM form_submissions WHERE LOWER(TRIM(user_id)) = LOWER(TRIM(?)) ORDER BY id DESC`,
       [userId]
     );
     return this.mapRows(result.rows);
@@ -220,7 +218,7 @@ class DatabaseService {
     await this.init();
     if (userId) {
       const result = await this.driver.execute(
-        `SELECT * FROM form_submissions WHERE sync_status = 'pending' AND user_id = ? ORDER BY id ASC`,
+        `SELECT * FROM form_submissions WHERE sync_status = 'pending' AND LOWER(TRIM(user_id)) = LOWER(TRIM(?)) ORDER BY id ASC`,
         [userId]
       );
       return this.mapRows(result.rows);
@@ -246,7 +244,6 @@ class DatabaseService {
     }
   }
 
-  /** Deletes a specific submission (and all duplicate Live snapshots if it is a draft) */
   public async deleteSubmission(record: FormSubmissionRecord): Promise<void> {
     await this.init();
     const isDraft = isDraftRow(record);
@@ -287,7 +284,6 @@ class DatabaseService {
     }
   }
 
-  /** Atomically deletes all drafts locally and on central SQLite */
   public async deleteAllDrafts(userId: string): Promise<void> {
     await this.init();
     const existing = await this.getSubmissionsByUser(userId);
@@ -347,11 +343,36 @@ class DatabaseService {
       if (pullRes.ok) {
         const { rows } = await pullRes.json();
         const localExisting = await this.getSubmissionsByUser(userId);
-        const localTimestamps = new Set(localExisting.map((r) => `${r.formId}_${r.submittedAt}`));
+        const localByUid = new Map<string, FormSubmissionRecord>();
+        const localTimestamps = new Set<string>();
+
+        for (const r of localExisting) {
+          if (r.clientUid) localByUid.set(r.clientUid, r);
+          localTimestamps.add(`${r.formId}_${r.submittedAt}`);
+        }
 
         for (const remote of rows || []) {
           const key = `${remote.form_id}_${remote.submitted_at}`;
-          if (!localTimestamps.has(key) && !this.recentlyDeletedKeys.has(key)) {
+          if (this.recentlyDeletedKeys.has(key)) continue;
+
+          const existingByUid = remote.client_uid ? localByUid.get(remote.client_uid) : undefined;
+          const compactPayload = stripSyncedPayloadMedia(remote.payload_json || '{}');
+
+          if (existingByUid) {
+            // Update local record if server promoted it from LIVE_DRAFT -> SUBMITTED
+            await this.driver.execute(
+              `UPDATE form_submissions
+               SET form_title = ?, summary_text = ?, payload_json = ?, sync_status = 'synced', submitted_at = ?
+               WHERE id = ?`,
+              [
+                remote.form_title,
+                remote.summary_text || '',
+                compactPayload,
+                remote.submitted_at,
+                existingByUid.id,
+              ]
+            );
+          } else if (!localTimestamps.has(key)) {
             await this.insertSubmission({
               clientUid: remote.client_uid,
               formId: remote.form_id,
@@ -360,7 +381,7 @@ class DatabaseService {
               userName: remote.user_name,
               languageMode: remote.language_mode,
               summaryText: remote.summary_text || '',
-              payloadJson: stripSyncedPayloadMedia(remote.payload_json),
+              payloadJson: compactPayload,
               syncStatus: 'synced',
               submittedAt: remote.submitted_at,
             });
