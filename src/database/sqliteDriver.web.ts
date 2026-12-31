@@ -45,7 +45,6 @@ export class PlatformSqliteDriver {
   public async open(dbName: string): Promise<void> {
     this.storageKey = `web_sqlite_${dbName}`;
 
-    // Migrate any existing data from localStorage into IndexedDB and clear localStorage quota
     try {
       const legacyRaw = localStorage.getItem(this.storageKey);
       if (legacyRaw) {
@@ -78,45 +77,87 @@ export class PlatformSqliteDriver {
     sql: string,
     params: any[] = []
   ): Promise<{ insertId?: number; rows: any[] }> {
-    const normalized = sql.trim().toUpperCase();
+    const normalized = sql.trim().replace(/\s+/g, ' ').toUpperCase();
 
-    if (normalized.startsWith('CREATE TABLE') || normalized.startsWith('CREATE INDEX')) {
+    if (
+      normalized.startsWith('CREATE TABLE') ||
+      normalized.startsWith('CREATE INDEX') ||
+      normalized.startsWith('ALTER TABLE')
+    ) {
       return { rows: [] };
     }
 
     if (normalized.startsWith('INSERT INTO FORM_SUBMISSIONS')) {
       const id = this.autoIncrement++;
+      const hasClientUid = normalized.includes('CLIENT_UID');
+      const offset = hasClientUid ? 1 : 0;
+
       const newRow = {
         id,
-        form_id: params[0],
-        form_title: params[1],
-        user_id: params[2],
-        user_name: params[3],
-        language_mode: params[4],
-        summary_text: params[5],
-        payload_json: params[6],
-        sync_status: params[7],
-        submitted_at: params[8],
+        client_uid: hasClientUid ? params[0] || '' : '',
+        form_id: params[offset + 0],
+        form_title: params[offset + 1],
+        user_id: params[offset + 2],
+        user_name: params[offset + 3],
+        language_mode: params[offset + 4],
+        summary_text: params[offset + 5],
+        payload_json: params[offset + 6],
+        sync_status: params[offset + 7],
+        submitted_at: params[offset + 8],
       };
       this.rows.unshift(newRow);
       await this.flush();
       return { insertId: id, rows: [] };
     }
 
-    if (normalized.startsWith('SELECT * FROM FORM_SUBMISSIONS')) {
-      if (normalized.includes('WHERE USER_ID = ?')) {
-        return { rows: this.rows.filter((r) => r.user_id === params[0]) };
+    if (normalized.startsWith('SELECT') && normalized.includes('FROM FORM_SUBMISSIONS')) {
+      const wantsPending = normalized.includes("SYNC_STATUS = 'PENDING'");
+      const wantsUser = normalized.includes('USER_ID');
+
+      let result = wantsPending ? [...this.rows].reverse() : [...this.rows];
+
+      if (wantsPending) {
+        result = result.filter((r) => r.sync_status === 'pending');
       }
-      if (normalized.includes("WHERE SYNC_STATUS = 'PENDING'")) {
-        return { rows: [...this.rows].reverse().filter((r) => r.sync_status === 'pending') };
+      if (wantsUser) {
+        const targetUser = String(params[0] ?? '').trim().toLowerCase();
+        result = result.filter(
+          (r) => String(r.user_id ?? '').trim().toLowerCase() === targetUser
+        );
       }
-      return { rows: [...this.rows] };
+
+      return { rows: result };
     }
 
     if (normalized.startsWith('UPDATE FORM_SUBMISSIONS SET SYNC_STATUS')) {
-      const targetId = Number(params[0]);
+      const hasPayload = normalized.includes('PAYLOAD_JSON');
+      const targetId = Number(hasPayload ? params[1] : params[0]);
       this.rows = this.rows.map((r) =>
-        Number(r.id) === targetId ? { ...r, sync_status: 'synced' } : r
+        Number(r.id) === targetId
+          ? {
+              ...r,
+              sync_status: 'synced',
+              ...(hasPayload ? { payload_json: params[0] } : {}),
+            }
+          : r
+      );
+      await this.flush();
+      return { rows: [] };
+    }
+
+    if (normalized.startsWith('UPDATE FORM_SUBMISSIONS SET FORM_TITLE')) {
+      const targetId = Number(params[4]);
+      this.rows = this.rows.map((r) =>
+        Number(r.id) === targetId
+          ? {
+              ...r,
+              form_title: params[0],
+              summary_text: params[1],
+              payload_json: params[2],
+              sync_status: 'synced',
+              submitted_at: params[3],
+            }
+          : r
       );
       await this.flush();
       return { rows: [] };
